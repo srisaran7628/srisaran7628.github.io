@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Srisaran SG | ECE Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --bg:#0c1b2a; --card:#132a3f; --text:#f1f6fa; --muted:#a9bdcf; --line:#264560; --accent:#ffc857; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 760px; margin: auto; padding: 0 20px; }
+  nav { display: flex; flex-wrap: wrap; gap: 18px; padding-top: 20px; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  nav a { text-decoration: none; }
+  h1, h2 { font-family: "Space Grotesk", system-ui, sans-serif; line-height: 1.15; }
+  h1 { font-size: clamp(2.6rem, 12vw, 4.5rem); margin: 0 0 12px; }
+  p { color: var(--muted); }
+  .hero { padding: 64px 0 40px;
+    background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 28px;
+  }
+  .hero > * { background: var(--bg); width: fit-content; max-width: 100%; }
+  .button { display: inline-block; margin: 8px 8px 0 0; padding: 11px 20px; border-radius: 8px; border: 1px solid var(--accent); text-decoration: none; font-weight: 600; }
+  .fill { background: var(--accent); color: var(--bg); }
+  section { padding: 30px 0; border-top: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .card img { display: block; width: 100%; height: 150px; object-fit: cover; }
+  .card a, .card span { display: block; padding: 12px 14px; }
+  .upload { display: none; }
+  .manage .upload { display: inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="#projects">Projects</a><a href="#certificates">Certificates</a><a href="#achievements">Achievements</a><a href="#contact">Contact</a></nav>
+  <header class="hero">
+    <h1>Srisaran SG</h1>
+    <p>Electronics and Communication Engineering student at KPRIET, Coimbatore.</p>
+    <div><a class="button fill" href="mailto:sgsrisaran@gmail.com">Email me</a><a class="button" href="https://github.com/srisaran7628">GitHub</a></div>
+  </header>
+  <main>
+    <section id="projects"><h2>Projects</h2><div class="grid" data-folder="projects"></div></section>
+    <section id="certificates"><h2>Certificates</h2><div class="grid" data-folder="certificates"></div></section>
+    <section id="achievements"><h2>Achievements</h2><div class="grid" data-folder="achievements"></div></section>
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Email: <a href="mailto:sgsrisaran@gmail.com">sgsrisaran@gmail.com</a></p>
+      <p>GitHub: <a href="https://github.com/srisaran7628">github.com/srisaran7628</a></p>
+    </section>
+  </main>
+</div>
+<script>
+  const repo = 'srisaran7628/srisaran7628.github.io';
+  // Upload buttons show only when the address ends in ?manage
+  if (location.search === '?manage') document.body.classList.add('manage');
+
+  document.querySelectorAll('[data-folder]').forEach(async grid => {
+    const folder = grid.dataset.folder;
+    const button = document.createElement('a');
+    button.className = 'button upload';
+    button.textContent = 'Upload photo or PDF';
+    button.href = `https://github.com/${repo}/upload/main/${folder}`;
+    grid.after(button);
+    const show = text => { const p = document.createElement('p'); p.textContent = text; grid.replaceChildren(p); };
+    show('Loading…');
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/contents/${folder}`);
+      if (res.status === 404) return show('Nothing uploaded yet.');
+      if (!res.ok) throw new Error();
+      const files = (await res.json()).filter(f => f.type === 'file' && !/^(readme|\.)/i.test(f.name));
+      if (!files.length) return show('Nothing uploaded yet.');
+      grid.replaceChildren(...files.map(f => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const url = folder + '/' + encodeURIComponent(f.name);
+        const title = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = title;
+        if (/\.(jpe?g|png|gif|webp)$/i.test(f.name)) {
+          const img = document.createElement('img');
+          img.src = url; img.alt = title; img.loading = 'lazy';
+          card.append(img);
+        }
+        card.append(link);
+        return card;
+      }));
+    } catch {
+      show('Couldn’t load the files. Please refresh in a little while.');
+    }
+  });
+</script>
+</body>
+</html>
